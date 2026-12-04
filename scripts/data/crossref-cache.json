@@ -1750,5 +1750,23 @@
   "vol": "70",
   "issue": "3",
   "page": "781-795"
+ },
+ "10.1007/s11528-025-01150-5": {
+  "title": "Evolving Perspectives on Generative AI in Higher Education: Insights from Two Years of University Stakeholder Analysis",
+  "authors": "Chuhao Wu, John M. Carroll",
+  "journal": "TechTrends",
+  "year": 2025,
+  "vol": "70",
+  "issue": "2",
+  "page": "346-363"
+ },
+ "10.1007/s11528-025-01100-1": {
+  "title": "Pedagogical Applications of Generative AI in Higher Education: A Systematic Review of the Field",
+  "authors": "Yufeng Qian",
+  "journal": "TechTrends",
+  "year": 2025,
+  "vol": "69",
+  "issue": "5",
+  "page": "1105-1120"
  }
 }
