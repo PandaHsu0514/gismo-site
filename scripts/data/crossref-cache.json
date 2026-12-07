@@ -1777,5 +1777,32 @@
   "vol": "6",
   "issue": "4",
   "page": "391"
+ },
+ "10.1016/j.tmp.2023.101103": {
+  "title": "Memorable tourism experience at smart tourism destinations: Do travelers' residential tourism clusters matter?",
+  "authors": "Hyejo Hailey Shin, Jinwon Kim, Miyoung Jeong",
+  "journal": "Tourism Management Perspectives",
+  "year": 2023,
+  "vol": "46",
+  "issue": null,
+  "page": "101103"
+ },
+ "10.1007/s11135-026-03015-2": {
+  "title": "Measuring senior high school students’ use of GenAI using structural equation modeling and artificial neural networks",
+  "authors": "Chuan-Chung Hsieh, Sandrotua Bali, Mohammad Romadhoni, Ai-Chun Yen, Tsai-Ching Chen, Ruqoyyah Amilia Andania",
+  "journal": "Quality & Quantity",
+  "year": 2026,
+  "vol": "60",
+  "issue": "6",
+  "page": "21153-21179"
+ },
+ "10.1186/s40561-024-00341-6": {
+  "title": "Disciplinary differences in undergraduate students' engagement with generative artificial intelligence",
+  "authors": "Yao Qu, Michelle Xin Yi Tan, Jue Wang",
+  "journal": "Smart Learning Environments",
+  "year": 2024,
+  "vol": "11",
+  "issue": "1",
+  "page": "51"
  }
 }
