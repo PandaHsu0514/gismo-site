@@ -1834,5 +1834,50 @@
   "vol": "13",
   "issue": "1",
   "page": "33"
+ },
+ "10.1080/0144929x.2024.2394886": {
+  "title": "The promise and challenges of generative AI in education",
+  "authors": "Michail Giannakos, Roger Azevedo, Peter Brusilovsky, Mutlu Cukurova, Yannis Dimitriadis, Davinia Hernandez-Leo, Sanna Järvelä, Manolis Mavrikis, Bart Rienties",
+  "journal": "Behaviour & Information Technology",
+  "year": 2024,
+  "vol": "44",
+  "issue": "11",
+  "page": "2518-2544"
+ },
+ "10.14742/ajet.10045": {
+  "title": "Students’ perceptions of generative AI in EFL writing: Strategies, self-efficacy, satisfaction and behavioural intention",
+  "authors": "Asma Almusharraf, Daniel Bailey, Norah Almusharraf, Turkiah Alotaibi",
+  "journal": "Australasian Journal of Educational Technology",
+  "year": 2025,
+  "vol": "41",
+  "issue": "5",
+  "page": "18-36"
+ },
+ "10.14742/ajet.9916": {
+  "title": "The impacts and tensions of generative AI on doctoral students’ supervisory and peer dynamics: An activity theory analysis",
+  "authors": "Sichen Lai, Suya Liu, Yun Dai, Cher Ping Lim, Ang Liu",
+  "journal": "Australasian Journal of Educational Technology",
+  "year": 2025,
+  "vol": null,
+  "issue": null,
+  "page": null
+ },
+ "10.1007/s11217-026-10094-z": {
+  "title": "Educating for Intellectual Character and the AI Revolution in Education",
+  "authors": "Duncan Pritchard",
+  "journal": "Studies in Philosophy and Education",
+  "year": 2026,
+  "vol": "45",
+  "issue": "5",
+  "page": "621-636"
+ },
+ "10.1007/s11217-026-10100-4": {
+  "title": "Generative Artificial Intelligence, Formative Epistemic Injustice, and Educators’ Solutions",
+  "authors": "Spencer J. Smith",
+  "journal": "Studies in Philosophy and Education",
+  "year": 2026,
+  "vol": "45",
+  "issue": "5",
+  "page": "571-583"
  }
 }
