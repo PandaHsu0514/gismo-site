@@ -17,7 +17,7 @@
 - GitHub：`PandaHsu0514/gismo-site`（公開），gh CLI 已登入 PandaHsu0514
 - 推到 `main` → GitHub Actions 自動部署到 GitHub Pages，約 1 分鐘後在 https://gismo.com.tw 生效
 - 自訂網域已設定；不要再設 `PATH_PREFIX` repo 變數（那只在用 github.io 子路徑時需要）
-- commit／push 前先跟使用者確認。例外：使用者在每日審核頁按「同意」的論文與繪本，以及每日晨報精簡版，由每日審核排程匯入並推送（見下方「每日上架審核」）
+- commit／push 前先跟使用者確認。例外：每日審核排程中 Claude 審核通過的論文、使用者在每日審核頁按「同意」的繪本，以及每日晨報精簡版，由排程匯入並推送（見下方「每日上架審核」）
 
 ## DNS（GoDaddy）
 - 網站：`@` A 記錄 ×4 指向 GitHub（185.199.108–111.153），`www` CNAME → pandahsu0514.github.io
@@ -43,7 +43,7 @@
 
 ## 每日上架審核（2026-11-07 起，取代文獻筆記全自動上架）
 - 產出改由 Spark 寫到 Google Drive（`~/Library/CloudStorage/GoogleDrive-panda@esad.cc/我的雲端硬碟/`）：論文 `workspace/journal-reading-reports/`、繪本 `睡前故事繪本/`、晨報 `workspace/daily-briefings/`；外接碟的 OpenClaw workspace 保留當備援來源
-- 手機審核頁：https://claude.ai/artifact/LPikow7UL7LdcBVBBxGC91（原始檔 `review/daily-review.html`，資料庫集合 `items` 與 `meta/status`）。使用者按「同意上架／退回」；審核頁放晨報完整版給使用者看，網站只放精簡版（見上方「每日晨報」）
+- 手機審核頁：https://claude.ai/artifact/LPikow7UL7LdcBVBBxGC91（原始檔 `review/daily-review.html`，資料庫集合 `items` 與 `meta/status`）。2026-12-16 起**論文改由 Claude 審核**（標準寫在 `review/DAILY-TASK.md` 步驟 2：內文完整、DOI 沒截斷、有作者或期刊、沒有內部說明、非財經；缺中文標題由 Claude 擬），沒通過的留在待審並註明原因給使用者；繪本仍由使用者按「同意上架／退回」；使用者對論文按的決定優先。審核頁放晨報完整版給使用者看，網站只放精簡版（見上方「每日晨報」）
 - Claude 排程 `gismo-daily-review` 每天 07:30、21:30 照 `review/DAILY-TASK.md` 執行：讀決定 → `scripts/daily_publish.py` 匯入同意的項目（論文 `import_notes.py --only`、繪本 `import_story.py`）、建置檢查、commit + push；退回的論文 DOI 加進 `notes-removed.json`、繪本記在 `stories-review.json` → `scripts/review_queue.py` 掃新產出、上傳繪本縮圖、寫進審核頁 → 有變化才推播
 - Drive 的檔案只能在一般 App 裡讀（launchd 背景讀會出 Errno 11 或卡住），所以由 Claude 排程執行；Mac 要開著、Claude App 要開著，關著的話下次開啟時補跑
 - 舊的 13:00 全自動上架（`scripts/publish-notes.sh`、launchd `tw.gismo.publish-notes`）已停用（`launchctl disable`）；要恢復：`launchctl enable gui/$(id -u)/tw.gismo.publish-notes` 再 bootstrap
