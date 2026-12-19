@@ -1888,5 +1888,23 @@
   "vol": "106",
   "issue": null,
   "page": "103297"
+ },
+ "10.1007/s43681-026-01242-9": {
+  "title": "Curated information frameworks and the Governance of artificial intelligence",
+  "authors": "Emily LaRosa",
+  "journal": "AI and Ethics",
+  "year": 2026,
+  "vol": "6",
+  "issue": "4",
+  "page": "407"
+ },
+ "10.1108/jcm-04-2024-6806": {
+  "title": "Anthropomorphism and transparency interplay on consumer behaviour in generative AI-driven marketing communication",
+  "authors": "Yitong Wang, Kudzai Sauka, Frederik Bungaran Ishak Situmeang",
+  "journal": "Journal of Consumer Marketing",
+  "year": 2025,
+  "vol": "42",
+  "issue": "4",
+  "page": "512-536"
  }
 }
