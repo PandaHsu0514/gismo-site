@@ -8,7 +8,7 @@ decisions.json：{"approved": [item...], "rejected": [item...]}，item 是審核
 最後一行輸出 JSON：{"results": [{"_id", "status": "published"|"failed"|"rejected", "url"?, "error"?}], "briefings": {"new", "skipped"}, "sha"?}
 由 Claude 排程呼叫（它負責讀寫審核頁的資料庫）；Drive 的檔案要在一般 App 裡讀，所以不要用 launchd 跑。
 """
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, signal, subprocess, sys, tempfile
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +27,41 @@ def rollback(paths):
     if paths:
         sh("git", "checkout", "--", *[p for p in paths if sh("git", "ls-files", "--error-unmatch", p).returncode == 0])
         sh("git", "clean", "-fdq", "--", *paths)
+
+
+def git_net(*args, timeout):
+    """連 GitHub 的 git 指令（pull／push／ls-remote）。超過 timeout 秒整組強制結束，回傳 None。
+    整組結束是為了連底下的 git-remote-https 一起收掉，不留在背景（12/24 卡住的就是它）。"""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")  # 要帳密時直接失敗，不要停在那裡等人輸入
+    cmd = ["git", "-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60", *args]  # 連線 60 秒幾乎沒資料就放棄
+    proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, start_new_session=True)
+    try:
+        so, se = proc.communicate(timeout=timeout)
+        return subprocess.CompletedProcess(cmd, proc.returncode, so, se)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        return None
+
+
+def push_checked():
+    """推送最多試 2 次，每次 3 分鐘。沒成功時先問 GitHub 收到沒有，收到了就算成功，不撤回。
+    回傳 ("ok"|"failed"|"unknown", 說明)"""
+    head = sh("git", "rev-parse", "HEAD").stdout.strip()
+    err = ""
+    for _ in range(2):
+        p = git_net("push", "-q", timeout=180)
+        if p is not None and p.returncode == 0:
+            return "ok", ""
+        err = "推送超過 3 分鐘沒結束" if p is None else (p.stderr or p.stdout)[-200:]
+        r = git_net("ls-remote", "origin", "refs/heads/main", timeout=60)
+        if r is None or r.returncode:
+            return "unknown", err + "；GitHub 也查不到結果"
+        if r.stdout.split()[:1] == [head]:
+            sh("git", "update-ref", "refs/remotes/origin/main", head)  # 只更新本機記錄，讓 git status 顯示同步
+            return "ok", ""
+    return "failed", err
 
 
 def changed_paths():
@@ -96,7 +131,7 @@ def reject(it):
 
 def main():
     d = json.load(open(sys.argv[1], encoding="utf-8"))
-    sh("git", "pull", "--rebase", "--autostash", "-q")
+    git_net("pull", "--rebase", "--autostash", "-q", timeout=180)
     results, paths, titles = [], set(), []
     for it in d.get("rejected", []):
         paths |= set(reject(it))
@@ -135,19 +170,25 @@ def main():
         sh("git", "add", "--", *paths)
         msg = ("審核上架：" + "、".join(titles)) if titles else "審核退回紀錄更新"
         c = sh("git", "commit", "-q", "-m", msg, "--", *paths)
-        p = sh("git", "push", "-q") if c.returncode == 0 else c
-        if p.returncode:
+        state, err = push_checked() if c.returncode == 0 else ("failed", (c.stderr or c.stdout)[-200:])
+        if state == "ok":
+            out["sha"] = sh("git", "log", "-1", "--format=%h").stdout.strip()
+        elif state == "unknown":  # 不知道 GitHub 有沒有收到：commit 留在本機不撤回，下次排程會一起推上去
             for r in results:
                 if r["status"] == "published":
-                    r.update(status="failed", error="git commit／push 失敗：" + (p.stderr or p.stdout)[-200:])
+                    r.update(status="failed", error="推送結果不明，commit 已留在本機，下次排程會再推，不用按再試一次：" + err)
+            if out["briefings"]["new"]:
+                out["briefings"]["error"] = "推送結果不明，晨報 commit 留在本機，下次排程會再推"
+        else:
+            for r in results:
+                if r["status"] == "published":
+                    r.update(status="failed", error="git commit／push 失敗：" + err)
             if out["briefings"]["new"]:
                 out["briefings"]["error"] = "git commit／push 失敗，晨報這次沒有推上去"
             if c.returncode == 0:
-                sh("git", "reset", "-q", "--soft", "HEAD~1")  # 還沒推出去的 commit 撤回
+                sh("git", "reset", "-q", "--soft", "HEAD~1")  # GitHub 確定沒收到的 commit 才撤回
             sh("git", "reset", "-q", "--", *paths)
             rollback(paths)
-        else:
-            out["sha"] = sh("git", "log", "-1", "--format=%h").stdout.strip()
     print(json.dumps(out, ensure_ascii=False))
 
 
